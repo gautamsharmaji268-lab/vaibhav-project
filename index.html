@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbanWatch — Street Sound Detection HUD</title>
+  <meta name="description" content="UrbanWatch uses advanced computer vision to scan for motion and generate immersive street soundscapes. Real-time CCTV surveillance aesthetic." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="scan-lines"></div>
+
+  <!-- LANDING PAGE -->
+  <section id="landing-page">
+    <div class="landing-container">
+      <div class="landing-content">
+        <div class="badge">
+          <span class="pulse-icon">●</span> LIVE DETECTION ACTIVE
+        </div>
+        <h1 class="logo-title">URBAN<span>WATCH</span></h1>
+        <p class="tagline">Convert motion into immersive soundscapes. Real-time street surveillance.</p>
+        <p class="sub-tagline">Advanced background subtraction scanning. Dynamic audio synthesis. 100% local processing.</p>
+        
+        <button id="launch-btn" class="cta-btn">
+          INITIALIZE SYSTEM
+        </button>
+
+        <div class="landing-features">
+          <div class="feature-pill">Webcam HUD</div>
+          <div class="feature-pill">Sound Synthesis</div>
+          <div class="feature-pill">Motion Masking</div>
+        </div>
+      </div>
+
+      <div class="landing-preview">
+        <div class="cctv-frame-mock">
+          <div class="cctv-header-mock">
+            <span>UNIT-01 // ACTIVE</span>
+            <span id="mock-time">21:30:45</span>
+          </div>
+          <div class="cctv-static-img">
+            <div class="mock-grid"></div>
+            <div class="mock-detection-box"></div>
+            <div class="mock-sound-wave">
+              <div class="bar" style="animation-delay: 0.1s"></div>
+              <div class="bar" style="animation-delay: 0.3s"></div>
+              <div class="bar" style="animation-delay: 0.2s"></div>
+              <div class="bar" style="animation-delay: 0.5s"></div>
+              <div class="bar" style="animation-delay: 0.4s"></div>
+              <div class="bar" style="animation-delay: 0.6s"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <section id="app-page" class="hidden">
+    <!-- TOP BAR -->
+    <header class="app-header">
+      <div class="app-logo">URBAN<span>WATCH</span></div>
+      
+      <div class="header-status">
+        <div class="status-dot" id="cam-status-dot"></div>
+        <span id="cam-status-label">SYS_IDLE</span>
+      </div>
+
+      <div class="header-time" id="live-time">00:00:00</div>
+      
+      <button id="back-btn" class="back-btn">TERMINATE</button>
+    </header>
+
+    <!-- MAIN GRID -->
+    <main class="app-grid">
+      <!-- CCTV FEED -->
+      <div class="cctv-panel">
+        <div class="panel-title">
+          <span class="rec-dot" id="rec-dot"></span>
+          FEED_01 // STREET_PERSPECTIVE
+        </div>
+
+        <div class="video-wrapper" id="video-wrapper">
+          <video id="webcam-video" autoplay muted playsinline></video>
+          <canvas id="diff-canvas"></canvas>
+          
+          <div class="overlay-effects">
+            <div class="vignette"></div>
+            <div class="timestamp-overlay">
+              <span>UW_OS v2.4</span>
+              <span id="vid-timestamp">2026/05/04 21:30:45</span>
+            </div>
+          </div>
+
+          <div id="detection-flash" class="detection-flash hidden"></div>
+
+          <div id="no-cam-overlay" class="no-cam-overlay">
+            <p>IMAGING SYSTEM OFFLINE</p>
+            <button id="start-cam-btn" class="start-cam-btn">BOOT CAMERA</button>
+          </div>
+        </div>
+
+        <!-- MOTION METER -->
+        <div class="motion-meter-row">
+          <span class="meter-label">MOTION_IDX</span>
+          <div class="meter-bar-wrap">
+            <div class="meter-bar" id="motion-meter-bar"></div>
+          </div>
+          <span class="meter-value" id="motion-value">0.0%</span>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <!-- SENSITIVITY -->
+        <div class="side-panel">
+          <div class="side-panel-title">⚙️ SENSITIVITY</div>
+          <div class="sound-options">
+            <button class="sound-btn active" data-sound="soda-can" id="btn-soda-can">
+              <span class="sound-icon">🥤</span>
+              <span>Soda Can</span>
+              <span class="sound-tag">BASE</span>
+            </button>
+            <button class="sound-btn" data-sound="metal-can" id="btn-metal-can">
+              <span class="sound-icon">🪣</span>
+              <span>Metal Bucket</span>
+              <span class="sound-tag">BASE</span>
+            </button>
+            <button class="sound-btn" data-sound="glass-bottle" id="btn-glass-bottle">
+              <span class="sound-icon">🍾</span>
+              <span>Glass Bottle</span>
+              <span class="sound-tag pro">PRO</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PARAMETERS -->
+        <div class="side-panel">
+          <div class="side-panel-title">Parameters</div>
+          
+          <div class="control-row">
+            <label>Sensitivity (<span id="sensitivity-val">8%</span>)</label>
+            <input type="range" id="sensitivity-slider" min="1" max="30" value="8" />
+          </div>
+
+          <div class="control-row">
+            <label>Master Volume (<span id="volume-val">80%</span>)</label>
+            <input type="range" id="volume-slider" min="0" max="100" value="80" />
+          </div>
+
+          <div class="control-row toggle-row">
+            <label>Visual Alert</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="flash-toggle" checked />
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+
+          <div class="control-row toggle-row">
+            <label>Camera Lens</label>
+            <select id="camera-select" style="background: var(--bg-glass); color: var(--text-main); border: 1px solid var(--border-dim); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer;">
+              <option value="user">Laptop (Front)</option>
+              <option value="environment">Street (Rear)</option>
+            </select>
+          </div>
+
+          <div class="control-row toggle-row">
+            <label>CCTV Filter</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="cctv-filter-toggle" checked />
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ACTIVITY LOG -->
+        <div class="side-panel log-panel">
+          <div class="side-panel-title">Event Log <button id="clear-log-btn" class="clear-btn">CLR</button></div>
+          <ul id="activity-log">
+            <li class="log-empty">Waiting for events...</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- FOOTER / VISUALIZER -->
+    <footer class="app-footer">
+      <div class="wave-bars" id="wave-bars">
+        <div class="wbar" id="w0"></div><div class="wbar" id="w1"></div>
+        <div class="wbar" id="w2"></div><div class="wbar" id="w3"></div>
+        <div class="wbar" id="w4"></div><div class="wbar" id="w5"></div>
+        <div class="wbar" id="w6"></div><div class="wbar" id="w7"></div>
+        <div class="wbar" id="w8"></div><div class="wbar" id="w9"></div>
+        <div class="wbar" id="w10"></div><div class="wbar" id="w11"></div>
+        <div class="wbar" id="w12"></div><div class="wbar" id="w13"></div>
+        <div class="wbar" id="w14"></div><div class="wbar" id="w15"></div>
+      </div>
+
+      <div class="footer-stats">
+        <div class="stat">
+          <span class="stat-label">Detections</span>
+          <span class="stat-val" id="stat-detections">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Session</span>
+          <span class="stat-val" id="stat-session">00:00</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- PRO UPGRADE MODAL -->
+    <div id="pro-modal" class="modal hidden">
+      <div class="modal-content">
+        <button class="modal-close" id="modal-close-btn">✕</button>
+        <h2>Upgrade to PRO</h2>
+        <p>Unlock high-fidelity sound libraries and advanced motion profiling.</p>
+        <div class="pricing-cards">
+          <div class="price-card">
+            <div class="price-tier">Starter</div>
+            <div class="price-amount">Free</div>
+            <button class="upgrade-btn" disabled>Current</button>
+          </div>
+          <div class="price-card featured">
+            <div class="price-tier">Professional</div>
+            <div class="price-amount">$9</div>
+            <button class="upgrade-btn">Unlock Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="audio.js"></script>
+  <script src="scanner.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
